@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LevyPesa Receipt - {{ receipt.receipt_number }}</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #fdfbf7; 
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        
+        .receipt-container {
+            max-width: 600px;
+            width: 100%;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.05);
+            overflow: hidden;
+            border: 1px solid #eee;
+            position: relative;
+        }
+
+        .watermark {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%) rotate(-45deg);
+            font-size: 80px;
+            font-weight: bold;
+            color: rgba(30, 60, 114, 0.05);
+            white-space: nowrap;
+            pointer-events: none;
+            z-index: 0;
+            user-select: none;
+        }
+        
+        .receipt-header {
+            background: #1e3c72;
+            color: white;
+            padding: 25px;
+            text-align: center;
+            position: relative;
+            z-index: 1;
+        }
+        
+        .receipt-header h1 {
+            font-size: 28px;
+            letter-spacing: 2px;
+            margin-bottom: 5px;
+        }
+        
+        .receipt-body {
+            padding: 30px;
+            position: relative;
+            z-index: 1;
+        }
+        
+        .receipt-title {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px;
+            border-bottom: 2px solid #1e3c72;
+            padding-bottom: 10px;
+        }
+        
+        .receipt-title h2 {
+            color: #333;
+            font-size: 18px;
+            text-transform: uppercase;
+        }
+
+        .status-badge {
+            background: #2ecc71;
+            color: white;
+            padding: 4px 12px;
+            border-radius: 50px;
+            font-size: 12px;
+            font-weight: bold;
+        }
+        
+        .receipt-details {
+            margin-bottom: 30px;
+        }
+        
+        .detail-row {
+            display: flex;
+            padding: 12px 0;
+            border-bottom: 1px solid #f0f0f0;
+            align-items: flex-start;
+        }
+        
+        .detail-row:last-child {
+            border-bottom: none;
+        }
+        
+        .detail-label {
+            width: 160px;
+            font-weight: 600;
+            color: #666;
+            flex-shrink: 0;
+        }
+        
+        .detail-value {
+            color: #111;
+            font-weight: 500;
+            line-height: 1.4;
+        }
+
+        .phone-number {
+            color: #1e3c72;
+            font-size: 13px;
+            display: block;
+            margin-top: 2px;
+        }
+        
+        .detail-value.highlight {
+            color: #1e3c72;
+            font-size: 24px;
+            font-weight: 800;
+        }
+        
+        .qr-section {
+            text-align: center;
+            margin: 20px 0;
+            padding: 15px;
+            border: 1px dashed #ccc;
+            border-radius: 8px;
+            background: rgba(255, 255, 255, 0.8);
+        }
+        
+        .qr-code img {
+            width: 120px;
+            height: 120px;
+        }
+        
+        .footer {
+            margin-top: 25px;
+            text-align: center;
+            color: #888;
+            font-size: 13px;
+        }
+        
+        .action-buttons {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+            margin-top: 25px;
+            padding-top: 20px;
+            border-top: 1px solid #eee;
+        }
+        
+        .btn {
+            padding: 10px 20px;
+            border-radius: 6px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            transition: 0.2s;
+        }
+        
+        .btn-primary { background: #1e3c72; color: white; border: none; }
+        .btn-secondary { background: #2ecc71; color: white; border: none; }
+        .btn-outline { background: white; color: #1e3c72; border: 1px solid #1e3c72; }
+        
+        @media print {
+            body { background: white; }
+            .receipt-container { box-shadow: none; border: 1px solid #ddd; }
+            .action-buttons { display: none; }
+        }
+    </style>
+</head>
+<body>
+    <div class="receipt-container">
+        <div class="watermark">LEVYPESA</div>
+
+        <div class="receipt-header">
+            <h1>LEVYPESA</h1>
+            <p>Mobile Money Receipt</p>
+        </div>
+        
+        <div class="receipt-body">
+            <div class="receipt-title">
+                <h2>Transaction Receipt</h2>
+                <span class="status-badge">SUCCESS</span>
+            </div>
+            
+            <div class="receipt-details">
+                <div class="detail-row">
+                    <span class="detail-label">Receipt Number:</span>
+                    <span class="detail-value">{{ receipt.receipt_number }}</span>
+                </div>
+                <div class="detail-row">
+                    <span class="detail-label">Transaction Ref:</span>
+                    <span class="detail-value">{{ receipt.transaction.reference_number }}</span>
+                </div>
+                <div class="detail-row">
+                    <span class="detail-label">Date & Time:</span>
+                    <span class="detail-value">{{ receipt.payment_date|date:"Y-m-d H:i:s" }}</span>
+                </div>
+                
+                <div class="detail-row">
+                    <span class="detail-label">Sender:</span>
+                    <div class="detail-value">
+                        <strong>{{ receipt.sender_name }}</strong>
+                        <span class="phone-number">{{ receipt.sender_phone }}</span>
+                    </div>
+                </div>
+                
+                <div class="detail-row">
+                    <span class="detail-label">Recipient:</span>
+                    <div class="detail-value">
+                        <strong>{{ receipt.receiver_name }}</strong>
+                        <span class="phone-number">{{ receipt.receiver_phone }}</span>
+                    </div>
+                </div>
+                
+                <div class="detail-row" style="margin-top: 15px; border-top: 2px solid #f0f0f0; padding-top: 15px;">
+                    <span class="detail-label">Total Amount:</span>
+                    <span class="detail-value highlight">{{ receipt.amount }} TZS</span>
+                </div>
+            </div>
+            
+            {% if receipt.qr_code_data %}
+            <div class="qr-section">
+                <div class="qr-code">
+                    <img src="data:image/png;base64,{{ receipt.qr_code_data }}" alt="QR Code">
+                </div>
+                <p style="font-size: 11px; margin-top: 5px; color: #999;">Scan to Verify Transaction</p>
+            </div>
+            {% endif %}
+            
+            <div class="footer">
+                <p>Thank you for using LevyPesa. This is a secure electronic receipt.</p>
+                <small>Generated: {{ receipt.generated_at|date:"Y-m-d H:i:s" }}</small>
+            </div>
+            
+            <div class="action-buttons">
+                <a href="/api/receipts/{{ receipt.receipt_number }}/download/" class="btn btn-primary">📥 Save PDF</a>
+                <button onclick="window.print()" class="btn btn-secondary">🖨️ Print</button>
+                <a href="/api/receipts/{{ receipt.receipt_number }}/qrcode/" target="_blank" class="btn btn-outline">📱 QR Code</a>
+            </div>
+        </div>
+    </div>
+</body>
+</html>
