@@ -42,6 +42,7 @@ INSTALLED_APPS = [
 
 MIDDLEWARE = [
     'corsheaders.middleware.CorsMiddleware',
+    'gateway.middleware.DisableCSRFForGatewayMiddleware',  # Ongeza hii KABISA YA KWANZA
     'django.middleware.security.SecurityMiddleware',
     'django.contrib.sessions.middleware.SessionMiddleware',
     'django.middleware.common.CommonMiddleware',
@@ -50,7 +51,6 @@ MIDDLEWARE = [
     'django.contrib.messages.middleware.MessageMiddleware',
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
 ]
-
 
 ROOT_URLCONF = 'levypesa_backend.urls'
 
@@ -186,6 +186,20 @@ CSRF_TRUSTED_ORIGINS = [
 
 
 # ===============================
+# SESSION CONFIGURATION
+# ===============================
+
+SESSION_COOKIE_AGE = 86400
+SESSION_COOKIE_HTTPONLY = True
+SESSION_COOKIE_SAMESITE = 'Lax'
+SESSION_SAVE_EVERY_REQUEST = True
+
+CSRF_COOKIE_HTTPONLY = False
+CSRF_COOKIE_SAMESITE = 'Lax'
+CSRF_USE_SESSIONS = False
+
+
+# ===============================
 # REST FRAMEWORK CONFIGURATION
 # ===============================
 
@@ -193,31 +207,30 @@ REST_FRAMEWORK = {
     'DEFAULT_PERMISSION_CLASSES': [
         'rest_framework.permissions.AllowAny',
     ],
-    'DEFAULT_AUTHENTICATION_CLASSES': [],
+    'DEFAULT_AUTHENTICATION_CLASSES': [
+        'rest_framework.authentication.SessionAuthentication',
+        'rest_framework.authentication.BasicAuthentication',
+    ],
 }
 
 
 # ===============================
-# EMAIL CONFIGURATION (UPDATED)
+# EMAIL CONFIGURATION
 # ===============================
 
-# For development - shows emails in console (no actual sending)
-# EMAIL_BACKEND = 'django.core.mail.backends.console.EmailBackend'
+EMAIL_BACKEND = 'django.core.mail.backends.console.EmailBackend'
 
-# For development with file-based emails (saves to files)
 # EMAIL_BACKEND = 'django.core.mail.backends.filebased.EmailBackend'
 # EMAIL_FILE_PATH = os.path.join(BASE_DIR, 'sent_emails')
 
-# For production with Gmail (REAL EMAILS)
-EMAIL_BACKEND = 'django.core.mail.backends.smtp.EmailBackend'
-EMAIL_HOST = 'smtp.gmail.com'
-EMAIL_PORT = 587
-EMAIL_USE_TLS = True
-EMAIL_HOST_USER = 'your-email@gmail.com'  # 🔴 REPLACE WITH YOUR EMAIL
-EMAIL_HOST_PASSWORD = 'your-app-password'  # 🔴 REPLACE WITH YOUR APP PASSWORD
-DEFAULT_FROM_EMAIL = 'LevyPesa <noreply@levypesa.com>'
+# EMAIL_BACKEND = 'django.core.mail.backends.smtp.EmailBackend'
+# EMAIL_HOST = 'smtp.gmail.com'
+# EMAIL_PORT = 587
+# EMAIL_USE_TLS = True
+# EMAIL_HOST_USER = 'your-email@gmail.com'
+# EMAIL_HOST_PASSWORD = 'your-app-password'
+# DEFAULT_FROM_EMAIL = 'LevyPesa <noreply@levypesa.com>'
 
-# Email settings for better deliverability
 EMAIL_USE_SSL = False
 EMAIL_TIMEOUT = 30
 
@@ -228,10 +241,8 @@ EMAIL_TIMEOUT = 30
 MICROLEVY_URL = 'http://localhost:8001'
 MICROLEVY_API_KEY = 'your-secret-api-key'
 
-# Levy Collection Account
 LEVY_COLLECTION_PHONE = '0777465359'
 LEVY_COLLECTION_NAME = 'Levy Collection Account'
 
-# Gateway Settings
 GATEWAY_TIMEOUT = 30
 GATEWAY_MAX_AMOUNT = 1000000

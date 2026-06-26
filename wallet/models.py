@@ -1,4 +1,3 @@
-# wallet/models.py
 from django.db import models
 from django.contrib.auth.hashers import make_password, check_password
 from decimal import Decimal
@@ -110,6 +109,14 @@ class Transaction(models.Model):
         null=True, 
         blank=True
     )
+    
+    # ========== FIELD MPYA KWA AJILI YA GATEWAY ==========
+    sender_phone = models.CharField(
+        max_length=15, 
+        null=True, 
+        blank=True, 
+        help_text="Phone number of sender (for gateway transactions)"
+    )
 
     def __str__(self):
         return str(self.reference_number)
@@ -118,7 +125,7 @@ class Transaction(models.Model):
         ordering = ['-created_at']
 
 
-# ========== NEW RECEIPT MODEL ==========
+# ========== RECEIPT MODEL ==========
 class Receipt(models.Model):
     """
     Receipt model for storing payment receipts
@@ -166,3 +173,6 @@ class Receipt(models.Model):
         if not self.receipt_number:
             self.receipt_number = self.generate_receipt_number()
         super().save(*args, **kwargs)
+
+
+

@@ -8,6 +8,10 @@ from django.http import HttpResponse, FileResponse
 from django.template.loader import render_to_string
 from django.core.mail import EmailMessage
 from django.conf import settings
+from django.contrib.auth import authenticate, login, logout
+from django.contrib.auth.models import User as AuthUser
+from django.views.decorators.csrf import csrf_exempt
+from django.utils.decorators import method_decorator
 import uuid
 import qrcode
 import base64
@@ -22,6 +26,98 @@ from .serializers import (
     BalanceCheckSerializer, STKPushSerializer, STKPushConfirmSerializer,
     UserRegistrationSerializer, ReceiptSerializer, ReceiptListSerializer
 )
+
+
+# ========== ADMIN AUTHENTICATION VIEWS ==========
+
+@method_decorator(csrf_exempt, name='dispatch')
+class AdminLoginView(APIView):
+    """
+    Admin Login for LevyPesa Frontend
+    Uses Django's built-in User model (username/password)
+    POST /api/admin-login/
+    """
+    
+    def post(self, request):
+        username = request.data.get('username')
+        password = request.data.get('password')
+        
+        if not username or not password:
+            return Response({
+                'success': False,
+                'error': 'Username and password are required'
+            }, status=status.HTTP_400_BAD_REQUEST)
+        
+        # Authenticate using Django's built-in auth
+        user = authenticate(request, username=username, password=password)
+        
+        if user is not None:
+            # Check if user has admin/staff permissions
+            if user.is_staff or user.is_superuser:
+                # Create session
+                login(request, user)
+                
+                return Response({
+                    'success': True,
+                    'message': 'Login successful',
+                    'user': {
+                        'id': user.id,
+                        'username': user.username,
+                        'email': user.email,
+                        'first_name': user.first_name,
+                        'last_name': user.last_name,
+                        'is_staff': user.is_staff,
+                        'is_superuser': user.is_superuser
+                    }
+                }, status=status.HTTP_200_OK)
+            else:
+                return Response({
+                    'success': False,
+                    'error': 'You do not have admin permissions'
+                }, status=status.HTTP_403_FORBIDDEN)
+        else:
+            return Response({
+                'success': False,
+                'error': 'Invalid username or password'
+            }, status=status.HTTP_401_UNAUTHORIZED)
+
+
+@method_decorator(csrf_exempt, name='dispatch')
+class AdminLogoutView(APIView):
+    """
+    Admin Logout
+    POST /api/admin-logout/
+    """
+    
+    def post(self, request):
+        logout(request)
+        return Response({
+            'success': True,
+            'message': 'Logged out successfully'
+        }, status=status.HTTP_200_OK)
+
+
+class AdminCheckView(APIView):
+    """
+    Check if admin is authenticated
+    GET /api/admin-check/
+    """
+    
+    def get(self, request):
+        if request.user.is_authenticated and (request.user.is_staff or request.user.is_superuser):
+            return Response({
+                'authenticated': True,
+                'user': {
+                    'id': request.user.id,
+                    'username': request.user.username,
+                    'email': request.user.email,
+                    'is_staff': request.user.is_staff
+                }
+            }, status=status.HTTP_200_OK)
+        else:
+            return Response({
+                'authenticated': False
+            }, status=status.HTTP_200_OK)
 
 
 # ========== EMAIL HELPER FUNCTION ==========

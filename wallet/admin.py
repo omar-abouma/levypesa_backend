@@ -22,12 +22,11 @@ class UserAdmin(admin.ModelAdmin):
 
 @admin.register(Wallet)
 class WalletAdmin(admin.ModelAdmin):
-    list_display = ('id', 'user', 'user_phone', 'balance', 'status')  # Removed created_at
+    list_display = ('id', 'user', 'user_phone', 'balance', 'status')
     list_display_links = ('id', 'user')
     search_fields = ('user__phone_number', 'user__full_name', 'user__email')
-    list_filter = ('status',)  # Removed created_at
-    ordering = ('-id',)  # Changed from '-created_at' to '-id'
-    # Removed readonly_fields with created_at
+    list_filter = ('status',)
+    ordering = ('-id',)
     
     def user_phone(self, obj):
         return obj.user.phone_number
@@ -73,8 +72,15 @@ class TransactionAdmin(admin.ModelAdmin):
     sender_info.short_description = 'Sender'
     sender_info.admin_order_field = 'sender__user__phone_number'
     
+    # HAPA PEKEE NDIPO PALIPOONGEZWA LOGIC YA GATEWAY
     def receiver_info(self, obj):
         if obj.receiver:
+            # Ikiwa wallet hii ni ya Merchant wa Gateway, onyesha jina la project
+            if hasattr(obj.receiver, 'merchant_project'):
+                from django.utils.html import format_html
+                return format_html('<span style="color: #26a69a; font-weight: bold;">[PROJ] {}</span>', 
+                                   obj.receiver.merchant_project.name)
+            
             return f"{obj.receiver.user.phone_number} - {obj.receiver.user.full_name}"
         return "Unknown"
     receiver_info.short_description = 'Receiver'
@@ -190,7 +196,6 @@ class ReceiptAdmin(admin.ModelAdmin):
         count = 0
         for receipt in queryset:
             if not receipt.qr_code_data:
-                # Generate QR code
                 qr_data = f"""
                 LEVYPESA RECEIPT
                 Receipt: {receipt.receipt_number}
@@ -218,7 +223,6 @@ class ReceiptAdmin(admin.ModelAdmin):
     generate_qr_code.short_description = "Generate QR codes for selected receipts"
 
 
-# Optional: Customize admin site header
 admin.site.site_header = "LevyPesa Administration"
 admin.site.site_title = "LevyPesa Admin"
 admin.site.index_title = "Welcome to LevyPesa Management System"

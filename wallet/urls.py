@@ -2,24 +2,45 @@ from django.urls import path
 from . import views
 
 urlpatterns = [
-    # User management
+    # ============================================================
+    # ADMIN AUTHENTICATION (for LevyPesa Frontend)
+    # ============================================================
+    # Main admin endpoints
+    path('admin-login/', views.AdminLoginView.as_view(), name='admin-login'),
+    path('admin-logout/', views.AdminLogoutView.as_view(), name='admin-logout'),
+    path('admin-check/', views.AdminCheckView.as_view(), name='admin-check'),
+    
+    # Alternative auth endpoints (for frontend compatibility)
+    path('auth/login/', views.AdminLoginView.as_view(), name='auth-login'),
+    path('auth/logout/', views.AdminLogoutView.as_view(), name='auth-logout'),
+    path('auth/check/', views.AdminCheckView.as_view(), name='auth-check'),
+    
+    # ============================================================
+    # USER MANAGEMENT
+    # ============================================================
     path('users/register', views.UserRegistrationAPIView.as_view(), name='user-register'),
     path('users/', views.ListUsersAPIView.as_view(), name='user-list'),
     
-    # Core transactions
+    # ============================================================
+    # CORE TRANSACTIONS
+    # ============================================================
     path('deposit/', views.DepositAPIView.as_view(), name='deposit'),
     path('transfer/', views.TransferAPIView.as_view(), name='transfer'),
     path('balance/<str:phone_number>/', views.BalanceCheckAPIView.as_view(), name='balance-check'),
     path('history/<str:phone_number>/', views.TransactionHistoryAPIView.as_view(), name='transaction-history'),
     path('transaction/<uuid:reference_number>/', views.TransactionDetailAPIView.as_view(), name='transaction-detail'),
     
-    # STK Push endpoints
+    # ============================================================
+    # STK PUSH ENDPOINTS (M-Pesa Style)
+    # ============================================================
     path('stkpush/', views.STKPushInitiateAPIView.as_view(), name='stkpush-initiate'),
     path('stkpush/confirm/', views.STKPushConfirmAPIView.as_view(), name='stkpush-confirm'),
     path('stkpush/status/<str:checkout_id>/', views.STKPushStatusAPIView.as_view(), name='stkpush-status'),
     path('stkpush/cancel/<str:checkout_id>/', views.STKPushCancelAPIView.as_view(), name='stkpush-cancel'),
     
-    # ========== RECEIPT ENDPOINTS ==========
+    # ============================================================
+    # RECEIPT ENDPOINTS
+    # ============================================================
     # API endpoints (JSON)
     path('receipts/<str:receipt_number>/', views.ReceiptDetailView.as_view(), name='receipt-detail'),
     path('receipts/transaction/<str:reference_number>/', views.ReceiptByTransactionView.as_view(), name='receipt-by-transaction'),
